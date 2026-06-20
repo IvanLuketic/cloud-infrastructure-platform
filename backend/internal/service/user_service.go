@@ -57,6 +57,11 @@ func (s *UserService) Login(ctx context.Context, email, password string) (string
         return "", nil, errors.New("invalid credentials")
     }
 
+    // 🔥 OVO JE DODATO - provera da li je user pronađen
+    if user == nil {
+        return "", nil, errors.New("user not found")
+    }
+
     if !user.IsActive {
         return "", nil, errors.New("user account is deactivated")
     }

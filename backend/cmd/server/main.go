@@ -2,7 +2,6 @@
 
 import (
     "context"
-    "fmt"
     "log"
     "net/http"
     "os"
@@ -16,23 +15,19 @@ import (
     "cloudops/backend/internal/service"
 
     "github.com/gin-gonic/gin"
-    "gorm.io/driver/postgres"
+    "gorm.io/driver/sqlite"
     "gorm.io/gorm"
 )
 
 func main() {
-    // Učitaj konfiguraciju
     cfg := config.LoadConfig()
 
-    // Inicijalizacija baze
-    dsn := fmt.Sprintf("host=%s user=%s password=%s dbname=%s port=%s sslmode=disable TimeZone=UTC",
-        cfg.DBHost, cfg.DBUser, cfg.DBPassword, cfg.DBName, cfg.DBPort)
-    
-    db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+    // KORISTIMO SQLITE (ne treba nam PostgreSQL)
+    db, err := gorm.Open(sqlite.Open("cloudops.db"), &gorm.Config{})
     if err != nil {
         log.Fatalf("Failed to connect to database: %v", err)
     }
-    log.Println("✅ Database connected successfully")
+    log.Println("✅ Database connected successfully (SQLite)")
 
     // Automatska migracija
     if err := repository.AutoMigrate(db); err != nil {
@@ -57,7 +52,7 @@ func main() {
 
     // Setup Gin router
     router := gin.Default()
-    
+
     // Middleware
     router.Use(gin.Recovery())
     router.Use(api.CORSMiddleware())
@@ -66,12 +61,11 @@ func main() {
     // Health check endpoints
     router.GET("/health", func(c *gin.Context) {
         c.JSON(http.StatusOK, gin.H{
-            "status": "healthy",
+            "status":    "healthy",
             "timestamp": time.Now().Unix(),
         })
     })
     router.GET("/ready", func(c *gin.Context) {
-        // Provera baze
         sqlDB, err := db.DB()
         if err != nil || sqlDB.Ping() != nil {
             c.JSON(http.StatusServiceUnavailable, gin.H{"status": "not ready"})
@@ -122,10 +116,10 @@ func main() {
     }
 
     // Pokretanje servera
-    srv := &http.Server{
-        Addr:    ":" + cfg.ServerPort,
-        Handler: router,
-    }
+  srv := &http.Server{
+    Addr:    "0.0.0.0:" + cfg.ServerPort,
+    Handler: router,
+}
 
     // Graceful shutdown
     go func() {

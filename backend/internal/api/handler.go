@@ -1,4 +1,4 @@
-﻿package api
+package api
 
 import (
     "net/http"
@@ -38,10 +38,10 @@ func NewHandler(
 
 func (h *Handler) Register(c *gin.Context) {
     var req struct {
-        Email     string json:"email" binding:"required,email"
-        Password  string json:"password" binding:"required,min=6"
-        FirstName string json:"firstName"
-        LastName  string json:"lastName"
+        Email     string `json:"email" binding:"required,email"`
+        Password  string `json:"password" binding:"required,min=6"`
+        FirstName string `json:"firstName"`
+        LastName  string `json:"lastName"`
     }
     if err := c.ShouldBindJSON(&req); err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -68,8 +68,8 @@ func (h *Handler) Register(c *gin.Context) {
 
 func (h *Handler) Login(c *gin.Context) {
     var req struct {
-        Email    string json:"email" binding:"required,email"
-        Password string json:"password" binding:"required"
+        Email    string `json:"email" binding:"required,email"`
+        Password string `json:"password" binding:"required"`
     }
     if err := c.ShouldBindJSON(&req); err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -95,7 +95,6 @@ func (h *Handler) Login(c *gin.Context) {
 }
 
 func (h *Handler) RefreshToken(c *gin.Context) {
-    // Implement refresh token logic
     c.JSON(http.StatusOK, gin.H{"message": "Token refreshed"})
 }
 
@@ -130,7 +129,7 @@ func (h *Handler) CreateEnvironment(c *gin.Context) {
     }
 
     c.JSON(http.StatusCreated, gin.H{
-        "message": "Environment created successfully",
+        "message":    "Environment created successfully",
         "environment": req,
     })
 }
@@ -160,7 +159,7 @@ func (h *Handler) UpdateEnvironment(c *gin.Context) {
     }
 
     c.JSON(http.StatusOK, gin.H{
-        "message": "Environment updated successfully",
+        "message":    "Environment updated successfully",
         "environment": req,
     })
 }
@@ -213,7 +212,7 @@ func (h *Handler) CreateDeployment(c *gin.Context) {
     }
 
     c.JSON(http.StatusCreated, gin.H{
-        "message": "Deployment created successfully",
+        "message":    "Deployment created successfully",
         "deployment": req,
     })
 }
@@ -231,7 +230,7 @@ func (h *Handler) GetDeployment(c *gin.Context) {
 func (h *Handler) RollbackDeployment(c *gin.Context) {
     id, _ := strconv.Atoi(c.Param("id"))
     var req struct {
-        Revision int64 json:"revision"
+        Revision int64 `json:"revision"`
     }
     if err := c.ShouldBindJSON(&req); err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -249,7 +248,7 @@ func (h *Handler) RollbackDeployment(c *gin.Context) {
 func (h *Handler) ScaleDeployment(c *gin.Context) {
     id, _ := strconv.Atoi(c.Param("id"))
     var req struct {
-        Replicas int json:"replicas" binding:"required,min=0"
+        Replicas int `json:"replicas" binding:"required,min=0"`
     }
     if err := c.ShouldBindJSON(&req); err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -262,7 +261,7 @@ func (h *Handler) ScaleDeployment(c *gin.Context) {
     }
 
     c.JSON(http.StatusOK, gin.H{
-        "message": "Deployment scaled successfully",
+        "message":  "Deployment scaled successfully",
         "replicas": req.Replicas,
     })
 }
@@ -332,8 +331,8 @@ func (h *Handler) GetProfile(c *gin.Context) {
 func (h *Handler) UpdateProfile(c *gin.Context) {
     userID := c.GetUint("userID")
     var req struct {
-        FirstName string json:"firstName"
-        LastName  string json:"lastName"
+        FirstName string `json:"firstName"`
+        LastName  string `json:"lastName"`
     }
     if err := c.ShouldBindJSON(&req); err != nil {
         c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

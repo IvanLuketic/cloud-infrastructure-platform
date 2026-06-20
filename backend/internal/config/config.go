@@ -15,7 +15,7 @@ type Config struct {
     RedisHost    string
     RedisPort    string
     JWTSecret    string
-    JWTExpiry    int // in hours
+    JWTExpiry    int
     AWSRegion    string
     AWSAccessKey string
     AWSSecretKey string
@@ -25,7 +25,7 @@ func LoadConfig() *Config {
     return &Config{
         ServerPort:   getEnv("SERVER_PORT", "8080"),
         DBHost:       getEnv("DB_HOST", "localhost"),
-        DBPort:       getEnv("DB_PORT", "5432"),
+        DBPort:       getEnv("DB_PORT", "5433"),        // NOVI PORT
         DBUser:       getEnv("DB_USER", "cloudops"),
         DBPassword:   getEnv("DB_PASSWORD", "cloudops123"),
         DBName:       getEnv("DB_NAME", "cloudops"),
